@@ -1,127 +1,180 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles, ChevronDown, Code2, Layers, Cpu } from 'lucide-react';
+import { TiltCard, AnimatedCounter, MagneticWrapper } from './MotionPrimitives';
+import { scrollToSection } from './motionConfig';
+import profileAvatar from '../assets/profile-avatar.jpg';
 import './Hero.css';
 
-const Hero = () => {
-  const titles = [
-    'Full-Stack Developer',
-    'Creative UI/UX Explorer',
-    'Problem Solver',
-    'Innovative Programmer'
-  ];
+const TITLES = [
+  'Full-Stack Developer',
+  'Creative UI/UX Explorer',
+  'Problem Solver',
+  'Innovative Programmer',
+];
 
+const heroContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.11,
+      delayChildren: 0.12,
+    },
+  },
+};
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 26 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+const Hero = () => {
   const [currentTitleIndex, setCurrentTitleIndex] = useState(0);
   const [currentText, setCurrentText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-  const [typingSpeed, setTypingSpeed] = useState(100);
 
   useEffect(() => {
-    const activeTitle = titles[currentTitleIndex];
+    const activeTitle = TITLES[currentTitleIndex];
 
-    const handleTyping = () => {
+    let delay = isDeleting ? 45 : 90;
+    if (!isDeleting && currentText === activeTitle) {
+      delay = 1900;
+    } else if (isDeleting && currentText === '') {
+      delay = 250;
+    }
+
+    const timer = setTimeout(() => {
       if (!isDeleting) {
-        // Typing
-        setCurrentText(activeTitle.substring(0, currentText.length + 1));
-        setTypingSpeed(100);
-
         if (currentText === activeTitle) {
-          // Pause at full word
-          setTypingSpeed(2000);
           setIsDeleting(true);
+        } else {
+          setCurrentText(activeTitle.substring(0, currentText.length + 1));
         }
       } else {
-        // Deleting
-        setCurrentText(activeTitle.substring(0, currentText.length - 1));
-        setTypingSpeed(50);
-
         if (currentText === '') {
           setIsDeleting(false);
-          setCurrentTitleIndex((prevIndex) => (prevIndex + 1) % titles.length);
+          setCurrentTitleIndex((prev) => (prev + 1) % TITLES.length);
+        } else {
+          setCurrentText(activeTitle.substring(0, currentText.length - 1));
         }
       }
-    };
+    }, delay);
 
-    const timer = setTimeout(handleTyping, typingSpeed);
     return () => clearTimeout(timer);
   }, [currentText, isDeleting, currentTitleIndex]);
 
   const handleScrollToSection = (selector) => {
-    const section = document.querySelector(selector);
-    if (section) {
-      window.scrollTo({
-        top: section.offsetTop - 80,
-        behavior: 'smooth',
-      });
-    }
+    scrollToSection(selector);
   };
 
   return (
     <section id="home" className="hero-section">
       <div className="container hero-container">
-        
         {/* Left Info Column */}
-        <div className="hero-info">
-          <div className="badge-wrapper">
-            <span className="hero-badge animate-pulse">Available for Projects</span>
-          </div>
-          <h1 className="hero-headline">
+        <motion.div
+          className="hero-info"
+          variants={heroContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div className="badge-wrapper" variants={heroItemVariants}>
+            <span className="hero-badge">
+              <span className="status-dot" aria-hidden="true" />
+              <span>Available for Projects</span>
+              <Sparkles size={14} className="badge-sparkle" />
+            </span>
+          </motion.div>
+
+          <motion.h1 className="hero-headline" variants={heroItemVariants}>
             Hi, I am <br />
             <span className="text-gradient">Kunal Gautam</span>
-          </h1>
-          <h2 className="hero-subheadline">
-            I am a <span className="typing-text">{currentText}</span>
-            <span className="typing-cursor">|</span>
-          </h2>
-          <p className="hero-description">
-            Crafting elegant, high-performance, and beautiful web applications. Focused on user-centric designs, optimized clean code, and interactive visual aesthetics.
-          </p>
+          </motion.h1>
 
-          <div className="hero-actions">
-            <button 
-              className="btn btn-primary"
-              onClick={() => handleScrollToSection('#projects')}
-            >
-              <span>View Projects</span>
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="btn-icon">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
-              </svg>
-            </button>
-            <button 
-              className="btn btn-outline"
-              onClick={() => handleScrollToSection('#contact')}
-            >
-              <span>Let's Connect</span>
-            </button>
-          </div>
-        </div>
+          <motion.h2 className="hero-subheadline" variants={heroItemVariants}>
+            <span>I am a</span>
+            <span className="typing-wrap">
+              <span className="typing-text">{currentText}</span>
+              <span className="typing-cursor" aria-hidden="true">|</span>
+            </span>
+          </motion.h2>
 
-        {/* Right Visual Column (Premium 3D Abstract Developer Card) */}
-        <div className="hero-visual">
-          <div className="visual-card-wrapper animate-float">
-            <div className="visual-card-glass glass-card">
+          <motion.p className="hero-description" variants={heroItemVariants}>
+            Crafting elegant, high-performance, and scalable web applications. Focused on
+            user-centric architecture, clean code, and fluid interactive experiences.
+          </motion.p>
+
+          <motion.div className="hero-actions" variants={heroItemVariants}>
+            <MagneticWrapper>
+              <button
+                className="btn btn-primary"
+                onClick={() => handleScrollToSection('#projects')}
+              >
+                <span>View Projects</span>
+                <ArrowRight size={18} className="btn-icon" />
+              </button>
+            </MagneticWrapper>
+
+            <MagneticWrapper>
+              <button
+                className="btn btn-outline"
+                onClick={() => handleScrollToSection('#contact')}
+              >
+                <span>Let&apos;s Connect</span>
+              </button>
+            </MagneticWrapper>
+          </motion.div>
+
+          <motion.div className="hero-highlights" variants={heroItemVariants}>
+            <div className="highlight-pill">
+              <Code2 size={15} />
+              <span>React &amp; Next.js</span>
+            </div>
+            <div className="highlight-pill">
+              <Layers size={15} />
+              <span>MERN Stack</span>
+            </div>
+            <div className="highlight-pill">
+              <Cpu size={15} />
+              <span>Cloud &amp; UI Systems</span>
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* Right Visual Column (Interactive 3D Developer Card) */}
+        <motion.div
+          className="hero-visual"
+          initial={{ opacity: 0, scale: 0.9, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="visual-card-wrapper">
+            <TiltCard
+              className="visual-card-glass glass-card"
+              maxTilt={8}
+              glareColor="rgba(139, 92, 246, 0.2)"
+            >
               <div className="card-header">
-                <div className="window-dots">
+                <div className="window-dots" aria-hidden="true">
                   <span></span>
                   <span></span>
                   <span></span>
                 </div>
                 <span className="window-title">Kunal_c.exe</span>
               </div>
-              
+
               <div className="card-avatar-container">
-                <div className="avatar-glowing-ring animate-morph"></div>
+                <div className="avatar-glowing-ring animate-morph" aria-hidden="true"></div>
                 <div className="avatar-content">
-                  {/* Premium Abstract SVG Avatar */}
-                  <svg viewBox="0 0 100 100" className="abstract-avatar">
-                    <defs>
-                      <linearGradient id="avatar-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="var(--accent-cyan)" />
-                        <stop offset="50%" stopColor="var(--accent-purple)" />
-                        <stop offset="100%" stopColor="var(--accent-pink)" />
-                      </linearGradient>
-                    </defs>
-                    <circle cx="50" cy="40" r="22" fill="url(#avatar-grad)" opacity="0.9" />
-                    <path d="M20,85 C20,68 30,58 50,58 C70,58 80,68 80,85" fill="url(#avatar-grad)" opacity="0.95" />
-                  </svg>
+                  <img
+                    src={profileAvatar}
+                    alt="Kunal Gautam"
+                    className="avatar-image"
+                  />
                 </div>
               </div>
 
@@ -130,29 +183,50 @@ const Hero = () => {
                 <p>Full-Stack Developer</p>
                 <div className="card-stats">
                   <div className="stat-item">
-                    <span className="stat-val">3+</span>
+                    <span className="stat-val">
+                      <AnimatedCounter value={3} suffix="+" />
+                    </span>
                     <span className="stat-lbl">Years Exp.</span>
                   </div>
                   <div className="stat-item">
-                    <span className="stat-val">25+</span>
+                    <span className="stat-val">
+                      <AnimatedCounter value={25} suffix="+" />
+                    </span>
                     <span className="stat-lbl">Projects</span>
                   </div>
                   <div className="stat-item">
-                    <span className="stat-val">99%</span>
+                    <span className="stat-val">
+                      <AnimatedCounter value={99} suffix="%" />
+                    </span>
                     <span className="stat-lbl">Success</span>
                   </div>
                 </div>
               </div>
-            </div>
+            </TiltCard>
 
             {/* Glowing Decorative Orbits */}
-            <div className="orbit orbit-1"></div>
-            <div className="orbit orbit-2"></div>
-            <div className="orbit orbit-3"></div>
+            <div className="orbit orbit-1" aria-hidden="true"></div>
+            <div className="orbit orbit-2" aria-hidden="true"></div>
+            <div className="orbit orbit-3" aria-hidden="true"></div>
           </div>
-        </div>
-
+        </motion.div>
       </div>
+
+      {/* Scroll Down Indicator */}
+      <motion.button
+        className="scroll-cue"
+        onClick={() => handleScrollToSection('#about')}
+        aria-label="Scroll to About section"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, y: [0, 7, 0] }}
+        transition={{
+          opacity: { delay: 1.1, duration: 0.5 },
+          y: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
+        }}
+      >
+        <span className="scroll-cue-text">Scroll</span>
+        <ChevronDown size={18} />
+      </motion.button>
     </section>
   );
 };
